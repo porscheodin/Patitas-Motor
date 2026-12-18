@@ -694,3 +694,39 @@ Si en vez de separar `sumarPrecios(categoria)` del `* 0.9` final aplicáramos el
   2. `Limpieza dental` aplica 10 %: `$150.000 × 0.9 = $135.000`.
   3. `Cirugías` suma (`$0 + $567.000 + $135.000 = $702.000`) y vuelve a aplicar 10 %: `$702.000 × 0.9 = $631.800`.
 - **Por qué es incorrecto:** En `"Cirugías"` termina aplicando un **19 % de descuento** (`0.9 × 0.9 = 0.81`) en vez del 10 % (cobrando `$70.200` de menos). Peor aún en el catálogo completo (`Patitas`): un servicio a 4 niveles como `Consulta oftalmológica` (`$120.000`) recibiría `0.9⁴ = 0.6561` (**34.39 %** de descuento, quedando en `$78.732`), mientras `Rabia` a 2 niveles recibiría `0.9² = 0.81` (**19 %**). El porcentaje de descuento dependería injustamente de la profundidad en el árbol.
+
+---
+
+BITACORA Mini reto 11 | Recursión sobre `ListaEnlazada` vs. Iteración (`src/ListaEnlazada.js`)
+
+### 1. Cómo logra `imprimirAlReves()` invertir el orden sin arreglos ni pilas explícitas
+En `_imprimirAlRevesDesde(nodo, formatear)`, la llamada recursiva `this._imprimirAlRevesDesde(nodo.siguiente, formatear)` se ejecuta **antes** de imprimir `nodo.dato`:
+- Al bajar por la lista, JavaScript va apilando cada marco de ejecución en la **Pila de Llamadas (Call Stack)** del motor V8 (`cita 1 -> cita 2 -> cita 3 -> null`), dejando pausada la línea que imprime el dato.
+- Cuando llega al caso base (`nodo === null`), empieza a desapilar en orden **LIFO** (*Last In, First Out*): primero se reanuda e imprime el último nodo (`cola`, la atención más reciente), luego el penúltimo y por último `cabeza` (la atención más antigua). La propia pila de llamadas actúa como estructura auxiliar temporal.
+
+### 2. Verificación con Lola, Toby y Mía (`node pruebas/lista_recursiva.js`)
+Todas las operaciones recursivas coincidieron exactamente con su equivalente iterativo:
+- **Lola (Gata):** tamaño `3` = `3`, costo `$275000` = `$275000`, vacuna `02/02` = `02/02`. Al revés: `20/05 -> 15/03 -> 02/02`.
+- **Toby (Perro):** tamaño `3` = `3`, costo `$265000` = `$265000`, vacuna `05/04` = `05/04`. Al revés: `05/04 -> 12/01 -> 10/01`.
+- **Mía (Gata):** tamaño `2` = `2`, costo `$280000` = `$280000`, vacuna `null` = `null`. Al revés: `25/02 -> 18/02`.
+
+### 3. Prueba de estrés con 100.000 atenciones (`tamanioRecursivo()`)
+- **Qué ocurrió:** `listaMasiva.obtenerTamanio()` devolvió **`100000`** al instante, mientras que `listaMasiva.tamanioRecursivo()` lanzó:
+  ```text
+  RangeError: Maximum call stack size exceeded
+  ```
+- **Relación con la memoria O(n) de la pila de llamadas:** Cada llamada a `_tamanioDesde(nodo)` debe quedarse abierta en el Call Stack esperando el retorno de `_tamanioDesde(nodo.siguiente)` para poder sumarle `1`. Con 100.000 nodos intenta reservar **100.000 marcos de pila simultáneos** (memoria **O(n)** en el stack), superando el límite fijo de la pila de llamadas de Node.js/V8 (~10.000-15.000 marcos) y provocando un desbordamiento de pila (*Stack Overflow*).
+
+### 4. Tabla comparativa: Iterativa vs. Recursiva
+
+| Operación | Tiempo (Iterativa) | Memoria (Iterativa) | Tiempo (Recursiva) | Memoria (Recursiva) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tamaño** (`obtenerTamanio` vs `tamanioRecursivo`) | **O(1)** *(con contador `this.tamanio`; sería O(n) recorriendo)* | **O(1)** | **O(n)** | **O(n)** *(call stack)* |
+| **Costo total** (`recorrer` vs `costoTotalRecursivo`) | **O(n)** | **O(1)** | **O(n)** | **O(n)** *(call stack)* |
+| **Buscar** (`buscar` vs `buscarRecursivo`) | **O(n)** | **O(1)** | **O(n)** | **O(n)** *(peor caso en call stack)* |
+| **Imprimir al revés** (`Pila`/arreglo aux vs `imprimirAlReves`) | **O(n)** | **O(n)** *(pila o arreglo explícito)* | **O(n)** | **O(n)** *(call stack implícito)* |
+
+### 5. Decisión oficial en el motor y justificación
+- **Tamaño (`obtenerTamanio`), Costo total (`recorrer` / ciclo `while`) y Búsqueda (`buscar`):** Se dejan como **oficiales las versiones iterativas** (y el contador **O(1)** para `obtenerTamanio`). En una lista lineal que puede crecer a miles o cientos de miles de registros clínicos, las versiones iterativas usan **O(1)** de memoria extra y nunca fallan por desbordamiento de pila (además JavaScript/V8 no aplica *Tail Call Optimization*).
+- **Imprimir al revés (`imprimirAlReves`):** Se mantiene la versión recursiva **únicamente para historiales cortos** (consultas de un paciente en pantalla, donde `n` es pequeño), dejando documentado que para listas muy largas habría que usar iteración con paginación o una lista doblemente enlazada (`anterior`).
+- **Cuándo sí es oficial la recursión en Patitas:** En árboles ramificados de poca profundidad como `src/catalogo.js`, donde la profundidad es acotada y la recursión evita manejar pilas manuales manteniendo el código limpio y seguro.

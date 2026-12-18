@@ -5,7 +5,7 @@ Sistema de gestión y simulación clínica para la veterinaria **Patitas**, cons
 ## Qué estructuras contiene
 
 - **`Nodo`** (`src/Nodo.js`): Unidad básica que almacena un `dato` y la referencia `siguiente` al próximo nodo.
-- **`ListaEnlazada`** (`src/ListaEnlazada.js`): Lista enlazada simple con punteros `cabeza`, `cola` y `tamanio`. Incluye `estaVacia`, `obtenerTamanio`, `agregarAlInicio`, `agregarAlFinal`, `recorrer`, `aArreglo`, `buscar`, `insertarDespuesDe`, `eliminar`, `insertarEnPosicion` y `eliminarEnPosicion`.
+- **`ListaEnlazada`** (`src/ListaEnlazada.js`): Lista enlazada simple con punteros `cabeza`, `cola` y `tamanio`. Incluye `estaVacia`, `obtenerTamanio`, `agregarAlInicio`, `agregarAlFinal`, `recorrer`, `aArreglo`, `buscar`, `insertarDespuesDe`, `eliminar`, `insertarEnPosicion`, `eliminarEnPosicion`, además de las variantes recursivas `tamanioRecursivo`, `costoTotalRecursivo`, `buscarRecursivo` e `imprimirAlReves`.
 - **`RegistroClinico`** (`src/RegistroClinico.js`): Archivador de historiales médicos indexado por el nombre de la mascota, donde cada mascota almacena una `ListaEnlazada` con sus atenciones en orden cronológico.
 - **`Cola`** (`src/Cola.js`): Cola FIFO (*First In, First Out*) implementada con nodos (`frente`, `final`, `longitud`) para operaciones `encolar` y `desencolar` en tiempo **O(1)**.
 - **`Recepcion`** (`src/Recepcion.js`): Gestor de turnos con prioridad mediante doble `Cola` (`urgencias` y `generales`), priorizando urgencias, respetando el orden de llegada interno y validando de forma segura si se llama cuando la sala está vacía.
@@ -36,6 +36,7 @@ node src/reporte.js
 # Pruebas de estructuras
 node pruebas/nodos.js
 node pruebas/lista.js
+node pruebas/lista_recursiva.js
 node pruebas/cola.js
 node pruebas/editor.js
 node pruebas/catalogo.js

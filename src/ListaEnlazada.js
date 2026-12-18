@@ -187,6 +187,55 @@ class ListaEnlazada {
     this.tamanio--;
     return eliminado;
   }
+
+  _tamanioDesde(nodo) {
+    if (nodo === null) {
+      return 0;
+    }
+    return 1 + this._tamanioDesde(nodo.siguiente);
+  }
+
+  tamanioRecursivo() {
+    return this._tamanioDesde(this.cabeza);
+  }
+
+  _costoTotalDesde(nodo) {
+    if (nodo === null) {
+      return 0;
+    }
+    const costo = typeof nodo.dato === "object" && nodo.dato !== null ? (nodo.dato.costo || 0) : 0;
+    return costo + this._costoTotalDesde(nodo.siguiente);
+  }
+
+  costoTotalRecursivo() {
+    return this._costoTotalDesde(this.cabeza);
+  }
+
+  _buscarDesde(nodo, condicion) {
+    if (nodo === null) {
+      return null;
+    }
+    if (condicion(nodo.dato)) {
+      return nodo.dato;
+    }
+    return this._buscarDesde(nodo.siguiente, condicion);
+  }
+
+  buscarRecursivo(condicion) {
+    return this._buscarDesde(this.cabeza, condicion);
+  }
+
+  _imprimirAlRevesDesde(nodo, formatear) {
+    if (nodo === null) {
+      return;
+    }
+    this._imprimirAlRevesDesde(nodo.siguiente, formatear);
+    formatear(nodo.dato);
+  }
+
+  imprimirAlReves(formatear = (dato) => console.log(dato)) {
+    this._imprimirAlRevesDesde(this.cabeza, formatear);
+  }
 }
 
 module.exports = ListaEnlazada;
