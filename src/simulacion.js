@@ -82,7 +82,7 @@ if (minutoActual >= consultorioLibreEn && recepcion.hayPacientes()) {
     esperasGenerales.push(espera);
   }
 
-  console.log(`[${formatearHora(minutoActual)}] Entra a consulta: ${atendido.mascota} (${atendido.tipo}) | Espera: ${espera} min | Sale: ${formatearHora(horaFin)}`);
+  console.log(`[${formatearHora(minutoActual)}] Entra a consulta: ${atendido.mascota} (${atendido.tipo}) | Llegó: ${atendido.horaLlegada} | Espera: ${espera} min | Sale: ${formatearHora(horaFin)}`);
   consultorioLibreEn = horaFin;
 }
 minutoActual++;
