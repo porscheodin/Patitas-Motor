@@ -582,3 +582,32 @@ BITACORA Mini reto 6 |Semana 2| día 2 | 18/11/2026
     8.1 Al ejecutar el código, el orden de atención coincidió exactamente con el cálculo manual: Toby -> Luna -> Kira -> Rocky -> Max -> Simón -> Nala
     8.2 Los promedios reales fueron: 8.33 min para Urgencias y 58.75 min para Generales (100% iguales a la traza a mano)
     8.3 Conclusión: El uso de dos colas FIFO independientes prioriza las urgencias sin alterar el orden de llegada interno de cada fila
+
+---
+
+BITACORA Mini reto 7 |Semana 2| día 3 | Pila (LIFO) y Editor con Deshacer/Rehacer
+
+### 1. Decisión de diseño en `src/Pila.js`: Nodos vs. Arreglo
+Elegí implementar `Pila` con **nodos enlazados** reutilizando `src/Nodo.js` (con puntero `tope` y contador `longitud`) en lugar de un arreglo (`push`/`pop`), por tres razones:
+1. **O(1) estricto en peor caso:** `apilar`, `desapilar`, `verTope`, `estaVacia` y `tamanio` siempre ejecutan un número fijo de pasos al manipular solo el puntero `this.tope`. En un arreglo dinámico, `push()` es O(1) *amortizado*, pero cuando se llena su capacidad interna JavaScript debe redimensionarlo y copiar los elementos (`O(n)`).
+2. **Vaciar en O(1):** `vaciar()` solo reinicia `this.tope = null` y `this.longitud = 0` sin liberar ni reasignar bloques contiguos.
+3. **Coherencia del proyecto:** Sigue exactamente la misma arquitectura basada en `Nodo` que `ListaEnlazada` y `Cola`.
+
+### 2. Seguimiento paso a paso de `Editor` (`node pruebas/editor.js`)
+Convención: en las pilas se muestra `(base -> tope)`, donde el último elemento es el `tope` (el próximo en salir).
+
+| Paso | Acción | Historial de la mascota | `pilaDeshacer` (base -> tope) | `pilaRehacer` (base -> tope) |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `agregar A` | `[A]` | `[agregar(A)]` | `[]` |
+| 2 | `agregar B` | `[A, B]` | `[agregar(A), agregar(B)]` | `[]` |
+| 3 | `eliminar A` | `[B]` | `[agregar(A), agregar(B), eliminar(A)]` | `[]` |
+| 4 | `deshacer` | `[A, B]` | `[agregar(A), agregar(B)]` | `[eliminar(A)]` |
+| 5 | `deshacer` | `[A]` | `[agregar(A)]` | `[eliminar(A), agregar(B)]` |
+| 6 | `rehacer` | `[A, B]` | `[agregar(A), agregar(B)]` | `[eliminar(A)]` |
+| 7 | `agregar C` | `[A, B, C]` | `[agregar(A), agregar(B), agregar(C)]` | `[]` *(se vació por acción nueva)* |
+| 8 | `rehacer` | `[A, B, C]` | `[agregar(A), agregar(B), agregar(C)]` | `[]` *(retorna `null`, no hace nada)* |
+
+### 3. Verificación de puntos clave
+- Al deshacer `eliminar A` en el paso 4, `A` regresa en su **posición original (índice 0)** para reconstruir `[A, B]`, y no al final (`[B, A]`).
+- En el paso 7 (`agregar C`), la pila `pilaRehacer` que aún contenía `eliminar(A)` se vacía automáticamente al ejecutarse una nueva acción.
+- En el paso 8 (`rehacer`), como `pilaRehacer` está vacía, el método devuelve `null` y el historial queda intacto en `[A, B, C]`.

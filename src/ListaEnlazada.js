@@ -131,6 +131,62 @@ class ListaEnlazada {
 
     return null;
   }
+
+  insertarEnPosicion(posicion, dato) {
+    if (posicion < 0 || posicion > this.tamanio) {
+      return false;
+    }
+
+    if (posicion === 0) {
+      this.agregarAlInicio(dato);
+      return true;
+    }
+
+    if (posicion === this.tamanio) {
+      this.agregarAlFinal(dato);
+      return true;
+    }
+
+    let actual = this.cabeza;
+    for (let i = 0; i < posicion - 1; i++) {
+      actual = actual.siguiente;
+    }
+
+    const nuevo = new Nodo(dato);
+    nuevo.siguiente = actual.siguiente;
+    actual.siguiente = nuevo;
+    this.tamanio++;
+    return true;
+  }
+
+  eliminarEnPosicion(posicion) {
+    if (this.estaVacia() || posicion < 0 || posicion >= this.tamanio) {
+      return null;
+    }
+
+    if (posicion === 0) {
+      const eliminado = this.cabeza.dato;
+      this.cabeza = this.cabeza.siguiente;
+      if (this.cabeza === null) {
+        this.cola = null;
+      }
+      this.tamanio--;
+      return eliminado;
+    }
+
+    let actual = this.cabeza;
+    for (let i = 0; i < posicion - 1; i++) {
+      actual = actual.siguiente;
+    }
+
+    const eliminado = actual.siguiente.dato;
+    actual.siguiente = actual.siguiente.siguiente;
+    if (actual.siguiente === null) {
+      this.cola = actual;
+    }
+    this.tamanio--;
+    return eliminado;
+  }
 }
 
 module.exports = ListaEnlazada;

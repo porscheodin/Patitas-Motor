@@ -9,6 +9,8 @@ Sistema de gestión y simulación clínica para la veterinaria **Patitas**, cons
 - **`RegistroClinico`** (`src/RegistroClinico.js`): Archivador de historiales médicos indexado por el nombre de la mascota, donde cada mascota almacena una `ListaEnlazada` con sus atenciones en orden cronológico.
 - **`Cola`** (`src/Cola.js`): Cola FIFO (*First In, First Out*) implementada con nodos (`frente`, `final`, `longitud`) para operaciones `encolar` y `desencolar` en tiempo **O(1)**.
 - **`Recepcion`** (`src/Recepcion.js`): Gestor de turnos con prioridad mediante doble `Cola` (`urgencias` y `generales`), priorizando urgencias y respetando el orden de llegada interno.
+- **`Pila`** (`src/Pila.js`): Pila LIFO (*Last In, First Out*) implementada con nodos (`tope`, `longitud`) con todas sus operaciones (`apilar`, `desapilar`, `verTope`, `estaVacia`, `tamanio`) en tiempo **O(1)** estricto.
+- **`Editor`** (`src/Editor.js`): Envoltorio sobre `RegistroClinico` que soporta `agregar`, `eliminar`, `deshacer` y `rehacer` usando dos instancias de `Pila`, restaurando elementos eliminados en su posición original y vaciando la pila de rehacer ante cualquier acción nueva.
 
 ## Cómo ejecutarlo
 
@@ -25,6 +27,7 @@ node src/simulacion.js
 node pruebas/nodos.js
 node pruebas/lista.js
 node pruebas/cola.js
+node pruebas/editor.js
 ```
 
 ## Documentación de apoyo
