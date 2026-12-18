@@ -631,3 +631,43 @@ BITACORA Mini reto 8 |Semana 2| día 3 | Integración Completa del Motor (v0.2)
 - Al terminar cada consulta (cada 20 minutos), la atención se registra automáticamente en el historial de la mascota mediante `Editor`.
 - Se simuló el error de recepción al finalizar la cita de Simón (registrándola por error en `Toby`), se detectó y revirtió con `editor.deshacer()`, y se registró correctamente en `Simón`.
 - Al finalizar la jornada, se probó `recepcion.llamarSiguiente()` con la sala vacía: imprime un aviso controlado y retorna `null` sin lanzar errores.
+
+---
+
+BITACORA Mini reto 9 | Recursión y Árbol de Categorías (`src/catalogo.js`)
+
+### 1. Diseño previo (Caso base, Reducción y Combinación)
+
+| Función | Caso base | Reducción | Combinación |
+| :--- | :--- | :--- | :--- |
+| **`contarServicios(categoria)`** | Si `categoria.subcategorias.length === 0`, retorna `categoria.servicios.length` directamente sin hacer llamadas recursivas. | Para cada `sub` en `categoria.subcategorias`, invoca `contarServicios(sub)` (un subárbol estrictamente menor). | Suma `categoria.servicios.length` más todos los valores devueltos por `contarServicios(sub)`. |
+| **`listarCatalogo(categoria, nivel)`** | Si `categoria.subcategorias.length === 0`, imprime la categoría y sus servicios con sangría (`nivel` y `nivel + 1`) y termina (`return`). | Para cada `sub` en `categoria.subcategorias`, invoca `listarCatalogo(sub, nivel + 1)` aumentando el nivel de sangría. | Imprime primero el bloque de la categoría actual (preorden) y enseguida delega la impresión de cada subcategoría hija. |
+| **`profundidad(categoria)`** | Si `categoria.subcategorias.length === 0`, retorna `1` (una categoría hoja tiene 1 nivel). | Para cada `sub` en `categoria.subcategorias`, calcula `profundidad(sub)`. | Toma la mayor profundidad entre las subcategorías (`maxSub`) y retorna `1 + maxSub`. |
+
+### 2. Verificación al agregar `"Oftalmología"` dentro de `"Especializada"`
+- **Catálogo original:** `9` servicios totales y `3` niveles de profundidad (`Patitas` -> `Consultas` -> `Especializada`; `Vacunas` con `1` nivel).
+- **Con `"Oftalmología"` (`Consulta oftalmológica: $120000`) dentro de `"Especializada"`:** Sin cambiar ni una línea de las 3 funciones, pasan automáticamente a reportar **`10` servicios totales** y **`4` niveles de profundidad**.
+
+### 3. Traza de la pila de llamadas: `contarServicios(Cirugías)`
+
+Estado inicial de `"Cirugías"`: `servicios: []` (0), `subcategorias: [Esterilización, Limpieza dental]`.
+
+1. **PUSH** `contarServicios("Cirugías")`
+   - `total = 0` (`servicios.length = 0`).
+   - Pila actual: `[ contarServicios("Cirugías") ]`
+2. **PUSH** `contarServicios("Esterilización")` *(primera subcategoría)*
+   - Pila actual: `[ contarServicios("Cirugías"), contarServicios("Esterilización") ]`
+   - `total = 2` (`Gata`, `Perra`).
+   - `subcategorias.length === 0` → alcanza **caso base**.
+3. **POP** `contarServicios("Esterilización")` retorna **`2`**
+   - Pila actual: `[ contarServicios("Cirugías") ]`
+   - En `"Cirugías"`: `total = 0 + 2 = 2`.
+4. **PUSH** `contarServicios("Limpieza dental")` *(segunda subcategoría)*
+   - Pila actual: `[ contarServicios("Cirugías"), contarServicios("Limpieza dental") ]`
+   - `total = 1` (`Con anestesia`).
+   - `subcategorias.length === 0` → alcanza **caso base**.
+5. **POP** `contarServicios("Limpieza dental")` retorna **`1`**
+   - Pila actual: `[ contarServicios("Cirugías") ]`
+   - En `"Cirugías"`: `total = 2 + 1 = 3`.
+6. **POP** `contarServicios("Cirugías")` retorna **`3`**
+   - Pila actual: `[]` (vacía). Resultado final: **`3` servicios**.
