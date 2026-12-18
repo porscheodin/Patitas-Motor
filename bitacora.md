@@ -671,3 +671,26 @@ Estado inicial de `"Cirugías"`: `servicios: []` (0), `subcategorias: [Esteriliz
    - En `"Cirugías"`: `total = 2 + 1 = 3`.
 6. **POP** `contarServicios("Cirugías")` retorna **`3`**
    - Pila actual: `[]` (vacía). Resultado final: **`3` servicios**.
+
+---
+
+BITACORA Mini reto 10 | Búsqueda, Rutas, Paquetes y Rangos Recursivos (`src/catalogo.js`)
+
+### 1. Funciones implementadas
+- **`buscarServicio(categoria, nombre)`**: Busca primero en `categoria.servicios` y luego recursivamente en `categoria.subcategorias`, haciendo `return` inmediato apenas encuentra una coincidencia para no recorrer ramas innecesarias.
+- **`rutaDeServicio(categoria, nombre)`**: Construye la ruta desde las hojas hacia la raíz anteponiendo `[categoria.nombre, ...subRuta]` únicamente cuando la subrama devuelve una ruta válida (no `null`).
+- **`precioPaquete(categoria)`**: Usa la función auxiliar recursiva `sumarPrecios(categoria)` para acumular el subtotal bruto y aplica el `10 %` de descuento (`subtotal * 0.9`) **una sola vez al final**.
+- **`serviciosEnRango(categoria, min, max)`**: Acumula y concatena todos los servicios cuyo `precio` cumple `min <= precio <= max` en cualquier nivel de profundidad.
+
+### 2. Error más común: aplicar el descuento en cada llamada recursiva
+Si en vez de separar `sumarPrecios(categoria)` del `* 0.9` final aplicáramos el 10 % de descuento dentro de la propia función recursiva (`return total * 0.9`), el descuento se **acumularía de forma compuesta según la profundidad** de cada rama:
+
+**Ejemplo numérico sobre `"Cirugías"`:**
+- Servicios reales: `Esterilización` (`Gata: $280.000` + `Perra: $350.000` = `$630.000`) + `Limpieza dental` (`Con anestesia: $150.000`).
+- **Subtotal bruto real:** `$630.000 + $150.000 = $780.000`.
+- **Precio correcto (10 % aplicado una sola vez al final):** `$780.000 × 0.9 = $702.000`.
+- **Resultado erróneo (descuento en cada llamada recursiva):**
+  1. `Esterilización` aplica 10 %: `$630.000 × 0.9 = $567.000`.
+  2. `Limpieza dental` aplica 10 %: `$150.000 × 0.9 = $135.000`.
+  3. `Cirugías` suma (`$0 + $567.000 + $135.000 = $702.000`) y vuelve a aplicar 10 %: `$702.000 × 0.9 = $631.800`.
+- **Por qué es incorrecto:** En `"Cirugías"` termina aplicando un **19 % de descuento** (`0.9 × 0.9 = 0.81`) en vez del 10 % (cobrando `$70.200` de menos). Peor aún en el catálogo completo (`Patitas`): un servicio a 4 niveles como `Consulta oftalmológica` (`$120.000`) recibiría `0.9⁴ = 0.6561` (**34.39 %** de descuento, quedando en `$78.732`), mientras `Rabia` a 2 niveles recibiría `0.9² = 0.81` (**19 %**). El porcentaje de descuento dependería injustamente de la profundidad en el árbol.

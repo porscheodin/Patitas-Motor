@@ -11,7 +11,7 @@ Sistema de gestión y simulación clínica para la veterinaria **Patitas**, cons
 - **`Recepcion`** (`src/Recepcion.js`): Gestor de turnos con prioridad mediante doble `Cola` (`urgencias` y `generales`), priorizando urgencias, respetando el orden de llegada interno y validando de forma segura si se llama cuando la sala está vacía.
 - **`Pila`** (`src/Pila.js`): Pila LIFO (*Last In, First Out*) implementada con nodos (`tope`, `longitud`) con todas sus operaciones (`apilar`, `desapilar`, `verTope`, `estaVacia`, `tamanio`) en tiempo **O(1)** estricto.
 - **`Editor`** (`src/Editor.js`): Envoltorio sobre `RegistroClinico` que soporta `agregar`, `eliminar`, `deshacer` y `rehacer` usando dos instancias de `Pila`, restaurando elementos eliminados en su posición original y vaciando la pila de rehacer ante cualquier acción nueva.
-- **`Catálogo recursivo`** (`src/catalogo.js`): Árbol jerárquico de categorías y servicios veterinarios con funciones recursivas `contarServicios(categoria)`, `listarCatalogo(categoria, nivel)` y `profundidad(categoria)`.
+- **`Catálogo recursivo`** (`src/catalogo.js`): Árbol jerárquico de categorías y servicios veterinarios con funciones recursivas `contarServicios(categoria)`, `listarCatalogo(categoria, nivel)`, `profundidad(categoria)`, `buscarServicio(categoria, nombre)`, `rutaDeServicio(categoria, nombre)`, `precioPaquete(categoria)` y `serviciosEnRango(categoria, min, max)`.
 
 ## Funcionalidades de la simulación (`v0.2`)
 
