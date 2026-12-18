@@ -611,3 +611,23 @@ Convención: en las pilas se muestra `(base -> tope)`, donde el último elemento
 - Al deshacer `eliminar A` en el paso 4, `A` regresa en su **posición original (índice 0)** para reconstruir `[A, B]`, y no al final (`[B, A]`).
 - En el paso 7 (`agregar C`), la pila `pilaRehacer` que aún contenía `eliminar(A)` se vacía automáticamente al ejecutarse una nueva acción.
 - En el paso 8 (`rehacer`), como `pilaRehacer` está vacía, el método devuelve `null` y el historial queda intacto en `[A, B, C]`.
+
+---
+
+BITACORA Mini reto 8 |Semana 2| día 3 | Integración Completa del Motor (v0.2)
+
+### 1. Tabla general de estructuras del motor Patitas
+
+| Estructura / Módulo | Principio | Uso en Patitas | Complejidad de operaciones principales |
+| :--- | :--- | :--- | :--- |
+| **`ListaEnlazada`** (`src/ListaEnlazada.js`) | **Secuencial** (enlazado lineal con `cabeza` y `cola`) | Almacena el historial clínico cronológico de cada mascota dentro de `RegistroClinico`. | `agregarAlInicio` **O(1)**, `agregarAlFinal` **O(1)**, `recorrer` **O(n)**, `buscar` **O(n)**, `insertarDespuesDe` **O(n)**, `eliminar` **O(n)**, `insertarEnPosicion` / `eliminarEnPosicion` **O(n)**. |
+| **`Cola`** (`src/Cola.js`) | **FIFO** (*First In, First Out*) | Gestiona los turnos en espera en orden de llegada dentro de `Recepcion` (una cola para `urgencias` y otra para `generales`). | `encolar` **O(1)**, `desencolar` **O(1)**, `verFrente` **O(1)**, `estaVacia` **O(1)**, `tamanio` **O(1)**. |
+| **`Pila`** (`src/Pila.js`) | **LIFO** (*Last In, First Out*) | Mantiene el historial de acciones reversibles (`pilaDeshacer` y `pilaRehacer`) dentro de `Editor`. | `apilar` **O(1)**, `desapilar` **O(1)**, `verTope` **O(1)**, `estaVacia` **O(1)**, `tamanio` **O(1)**, `vaciar` **O(1)**. |
+| **`RegistroClinico`** (`src/RegistroClinico.js`) | **Diccionario / Mapa + Secuencial** | Asocia el nombre de cada mascota con su `ListaEnlazada` de atenciones. | `registrarAtencion` **O(1)** (acceso por clave + `agregarAlFinal`), `obtenerHistorial` **O(1)**. |
+| **`Recepcion`** (`src/Recepcion.js`) | **Doble FIFO con prioridad** | Atiende primero todas las `urgencias` y luego las consultas `generales`; valida sala vacía antes de fallar. | `registrarLlegada` **O(1)**, `llamarSiguiente` **O(1)**, `hayPacientes` **O(1)**. |
+| **`Editor`** (`src/Editor.js`) | **Doble LIFO (Comandos)** | Envuelve a `RegistroClinico` para registrar/eliminar atenciones con soporte de `deshacer` y `rehacer`. | `agregar` **O(1)**, `deshacer` / `rehacer` de `agregar` **O(1)** (o **O(n)** al quitar/reinsertar en posición en `eliminar`), `eliminar` **O(n)**. |
+
+### 2. Verificación de la simulación integrada (`node src/simulacion.js`)
+- Al terminar cada consulta (cada 20 minutos), la atención se registra automáticamente en el historial de la mascota mediante `Editor`.
+- Se simuló el error de recepción al finalizar la cita de Simón (registrándola por error en `Toby`), se detectó y revirtió con `editor.deshacer()`, y se registró correctamente en `Simón`.
+- Al finalizar la jornada, se probó `recepcion.llamarSiguiente()` con la sala vacía: imprime un aviso controlado y retorna `null` sin lanzar errores.
