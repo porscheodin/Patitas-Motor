@@ -490,6 +490,16 @@ BITACORA Mini reto 4 |Semana 2| día 1 | 17/11/2026
 - Encontrar la carpeta de la mascota por su nombre seguiria siendo inmediato (O(1)).
 - Pero buscar una cita especifica dentro de un historial tan largo se pondria lento (O(n)), porque tocaria ir revisando cita por cita desde la primera hasta dar con ella.
 
+**Tabla comparativa: `ListaEnlazada` vs. Arreglo (`Array`)**
+
+| Operación | `ListaEnlazada` (con `cabeza` y `cola`) | Arreglo (`[ ]`) | Por qué |
+| :--- | :--- | :--- | :--- |
+| **Agregar al final** | **O(1)** | **O(1)** amortizado (`push`) | La lista usa `this.cola` para enganchar directo al final; el arreglo agrega al final salvo cuando debe redimensionar memoria. |
+| **Agregar al inicio** | **O(1)** | **O(n)** (`unshift`) | La lista solo cambia el puntero `this.cabeza`; el arreglo debe correr todos los elementos una posición a la derecha. |
+| **Acceder a la atención número `k`** | **O(n)** | **O(1)** (`arr[k]`) | La lista debe caminar desde `this.cabeza` paso a paso hasta `k`; el arreglo calcula la posición directa en memoria. |
+| **Buscar** | **O(n)** | **O(n)** | En ambas toca recorrer elemento por elemento (en el peor caso hasta el final) cuando no están ordenados ni indexados. |
+| **Eliminar la primera** | **O(1)** | **O(n)** (`shift`) | En la lista solo se mueve `this.cabeza` al siguiente nodo (incluso con `eliminar(condicion)`, coincide en el primer paso); en el arreglo toca correr todos los elementos a la izquierda. |
+
 BITACORA Mini reto 5 |Semana 2| día 2 | 18/11/2026
 
 Me piden antes de tocar el código, dibujar el estado de una cola con referencias "frente" y "final" despues de encolar a Lola, Toby y Mía y desencolar de una vez.
