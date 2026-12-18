@@ -526,6 +526,17 @@ En cola con nodos tardó menos tiempo porque el codigo va directo a la dirreció
 
 Por el contrario, el arreglo con shift lo que hace es recorrer todo el codigo, es decir, si sale alguno de la lista lo que sucede es que todos los demás se corren un espacio a la izquierda, lo que sería O(n), esto le toma más tiempo al programa y por lo tanto tarda más en ejecutarse.
 
+**Complejidad por operación (`Cola` con nodos vs. Arreglo `push`/`shift`):**
+
+| Operación | `Cola` (con `frente` y `final`) | Arreglo (`push` / `shift`) | Motivo |
+| :--- | :--- | :--- | :--- |
+| **Encolar** (`encolar` / `push`) | **O(1)** | **O(1)** amortizado | La `Cola` engancha directo en `this.final`; el arreglo agrega al final sin mover los demás elementos. |
+| **Desencolar** (`desencolar` / `shift`) | **O(1)** | **O(n)** | La `Cola` solo avanza `this.frente = this.frente.siguiente`; `shift()` debe desplazar los `n - 1` elementos restantes a la izquierda. |
+| **Ver frente** (`verFrente` / `arr[0]`) | **O(1)** | **O(1)** | Ambas leen directo el primer elemento sin recorrer. |
+| **Está vacía / Tamaño** (`estaVacia`, `tamanio` / `.length`) | **O(1)** | **O(1)** | Ambas consultan un contador numérico guardado en memoria. |
+
+*Por qué 100.000 turnos muestran tanta diferencia (~10 ms vs ~611-673 ms):* Encolar 100.000 veces es O(n) total en ambos casos, pero desencolar 100.000 veces con `Cola` suma `100.000 × O(1) = O(n)`, mientras que con `shift()` suma `(n + (n-1) + ... + 1) = O(n²)` operaciones internas moviendo posiciones en el arreglo.
+
 BITACORA Mini reto 6 |Semana 2| día 2 | 18/11/2026
 
 08:00 Toby -- General
